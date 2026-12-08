@@ -29,6 +29,8 @@ def run(store):
             m = (sell - cost) / sell
             if m >= FLOOR:
                 d = pct
+        cap = 20 if cover >= 6 else 10
+        d = min(d, cap)
         out.append((sku, store, round(cover, 1), d))
     for o in out:
         print(o[0], o[1], o[2], str(o[3]) + "%")
