@@ -25,7 +25,8 @@ def run(store):
             continue
         d = 0
         for pct in range(0, 51):
-            m = (price - cost) / price
+            sell = price * (1 - pct / 100)
+            m = (sell - cost) / sell
             if m >= FLOOR:
                 d = pct
         out.append((sku, store, round(cover, 1), d))
