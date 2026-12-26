@@ -7,7 +7,8 @@ import sqlite3
 
 import pytest
 
-from legacy.markdown import run
+from legacy import markdown as legacy
+from promo import markdown as promo
 
 DB = pathlib.Path(__file__).resolve().parent.parent / "data" / "promo.db"
 FLOOR = 0.22
@@ -25,7 +26,8 @@ def prices(store):
 
 
 @pytest.mark.parametrize("store", ["Denver", "Phoenix", "Seattle"])
-def test_no_recommendation_breaches_the_floor(store):
+@pytest.mark.parametrize("run", [legacy.run, promo.recommend], ids=["legacy", "promo"])
+def test_no_recommendation_breaches_the_floor(run, store):
     items = prices(store)
     recommendations = run(store)
     assert recommendations, f"no recommendations for {store}, nothing was checked"
