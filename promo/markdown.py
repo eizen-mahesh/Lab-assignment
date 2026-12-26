@@ -9,6 +9,7 @@ import sys
 DB = pathlib.Path(__file__).resolve().parent.parent / "data" / "promo.db"
 FLOOR = 0.22
 MIN_COVER = 3
+CAP_COVER = 6
 
 
 def margin(cost, price, pct):
@@ -26,14 +27,19 @@ def eligible(cover):
     return cover >= MIN_COVER
 
 
-def best_discount(cost, price, cover):
-    """Largest whole-percent discount, 0 to 50, that keeps margin at 0.22 or more (AC-2).
+def cap(cover):
+    """House cap (AC-4): 20 when cover is 6 weeks or more, else 10. Exactly 6.0 gets 20."""
+    return 20 if cover >= CAP_COVER else 10
 
-    Returns 0 when no discount passes. `cover` is not used yet: story 1.3 limits
-    the search with the house cap, which depends on it.
+
+def best_discount(cost, price, cover):
+    """Largest whole-percent discount, 0 to cap(cover), that keeps margin at 0.22 or more.
+
+    The cap limits the search, so the floor wins when it is tighter (AC-2, AC-4, AD-3).
+    Returns 0 when no discount passes.
     """
     best = 0
-    for pct in range(0, 51):
+    for pct in range(0, cap(cover) + 1):
         if margin(cost, price, pct) >= FLOOR:
             best = pct
     return best

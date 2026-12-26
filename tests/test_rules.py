@@ -1,7 +1,7 @@
 """Tests for the rules in promo/markdown.py. Margin numbers are SKU 49011038: cost 2.10, list 3.49."""
 import pytest
 
-from promo.markdown import best_discount, eligible, margin, recommend
+from promo.markdown import best_discount, cap, eligible, margin, recommend
 
 
 def test_margin_at_full_price():
@@ -25,9 +25,21 @@ def test_best_discount_stops_at_the_floor():
     assert best_discount(4.40, 6.99, 7.0) == 19
 
 
-def test_best_discount_is_not_capped_yet():
-    # SKU 51200477: the floor allows 32%. Story 1.3 adds the house cap.
-    assert best_discount(1.05, 1.99, 7.5) == 32
+def test_cap_is_twenty_at_exactly_six_weeks():
+    assert cap(6.0) == 20
+
+
+def test_cap_is_ten_just_under_six_weeks():
+    assert cap(5.9) == 10
+
+
+def test_cap_is_ten_at_exactly_three_weeks():
+    assert cap(3.0) == 10
+
+
+def test_best_discount_stops_at_the_cap():
+    # SKU 51200477: the floor allows 32%, but 7.5 weeks of cover caps it at 20%.
+    assert best_discount(1.05, 1.99, 7.5) == 20
 
 
 def test_best_discount_is_zero_when_no_discount_keeps_the_floor():
@@ -35,9 +47,20 @@ def test_best_discount_is_zero_when_no_discount_keeps_the_floor():
     assert best_discount(8.00, 10.00, 8.0) == 0
 
 
-def test_best_discount_never_goes_above_fifty():
-    # Margin at 50% off is still 0.98, but discounts stop at 50%.
-    assert best_discount(0.10, 10.00, 8.0) == 50
+def test_best_discount_never_goes_above_the_cap():
+    # Margin at 50% off is still 0.98, but the cap stops at 20% (6+ weeks) or 10%.
+    assert best_discount(0.10, 10.00, 8.0) == 20
+    assert best_discount(0.10, 10.00, 5.0) == 10
+
+
+def test_denver_list_is_capped_and_floor_wins():
+    # AC-4: 60031122 gets 19%, not 20%; 70455901 (3.25 weeks) is capped at 10%.
+    assert [(sku, pct) for sku, _, _, pct in recommend("Denver")] == [
+        ("49011038", 20),
+        ("51200477", 20),
+        ("60031122", 19),
+        ("70455901", 10),
+    ]
 
 
 def test_recommend_leaves_off_items_under_three_weeks():
