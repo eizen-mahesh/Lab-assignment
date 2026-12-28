@@ -1,0 +1,11 @@
+# workshop guides: not ours to share
+claude-bmad/
+agentic-ai/
+# recreated with pip install
+.venv/
+__pycache__/
+.pytest_cache/
+.DS_Store
+# run-time files
+promo-agent/checkpoints.db
+.promo-engine-git-backup/
